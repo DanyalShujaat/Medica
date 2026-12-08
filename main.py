@@ -40,7 +40,7 @@ st.markdown("""
 with st.sidebar:
     st.image("assets/logo.png", use_container_width=True)
     st.markdown("## Medica ChatBot")
-    st.write("This bot can answer questions related to Medical book for MBBS. It is very helpful for Medical Students")
+    st.write("Ask questions about the PDFs in the collection. Open Retrieved passages to see the filenames and pages returned by the search.")
     st.divider()
 
 # Load vectorstore only once
@@ -56,7 +56,7 @@ if "vectorstore" not in st.session_state:
 # Initialize chat history
 if "chat_history" not in st.session_state:
     st.session_state['chat_history'] = [
-        {"role":"assistant", "content":"Hey there! How can I assist you today?", "metadata": None}
+        {"role":"assistant", "content":"Ask a question about the indexed medical texts.", "metadata": None}
     ]
 
 def format_docs(docs):
@@ -172,7 +172,7 @@ def reset_conversation():
     
     st.session_state['chat_history'] = [
         
-        {"role":"assistant", "content":"Hey there! How can I assist you today?", "metadata": None}
+        {"role":"assistant", "content":"Ask a question about the indexed medical texts.", "metadata": None}
         
     ]
 
@@ -307,7 +307,7 @@ def generate_voice(text, voice):
 def display_metadata(metadata_list, message_index):
     """Display metadata in an expandable section"""
     if metadata_list:
-        with st.expander(f"📚 View Sources ({len(metadata_list)} references)", expanded=False):
+        with st.expander(f"Retrieved passages ({len(metadata_list)})", expanded=False):
             for i, metadata in enumerate(metadata_list, 1):
                 col1, col2 = st.columns([3, 1])
                 with col1:
@@ -358,7 +358,7 @@ if text or query:
         try:
             # Get the retriever and retrieve documents first
             retriever = st.session_state["vectorstore"].as_retriever(search_kwargs={"k": 4})
-            retrieved_docs = retriever.get_relevant_documents(text if text else query)
+            retrieved_docs = retriever.invoke(text if text else query)
             
             # Extract metadata from retrieved documents
             metadata_list = extract_metadata_from_docs(retrieved_docs)
